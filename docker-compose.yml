@@ -1,0 +1,19 @@
+services:
+  know-tyi:
+    build: .
+    container_name: know-tyi
+    ports:
+      - "8765:8765"
+    environment:
+      KNOW_TYI_HOST: "0.0.0.0"
+      KNOW_TYI_PORT: "8765"
+      KNOW_TYI_DATA_DIR: "/data"
+      KNOW_TYI_LOCAL_WORKERS: "2"
+      # Set a bearer token before exposing beyond localhost
+      KNOW_TYI_API_TOKEN: "${KNOW_TYI_API_TOKEN:-}"
+    volumes:
+      - know-tyi-data:/data
+    restart: unless-stopped
+
+volumes:
+  know-tyi-data:

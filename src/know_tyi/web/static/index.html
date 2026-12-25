@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KnowTyi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </span>
+        <span class="brand-name">KnowTyi</span>
+      </div>
+
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item is-active" data-tab="qa" id="nav-qa" type="button">
+          <span class="nav-label">问答工作台</span>
+          <span class="nav-count" id="count-qa">0</span>
+        </button>
+        <button class="nav-item" data-tab="library" id="nav-library" type="button">
+          <span class="nav-label">知识库</span>
+          <span class="nav-count" id="count-library">0</span>
+        </button>
+        <button class="nav-item" data-tab="ingest" id="nav-ingest" type="button">
+          <span class="nav-label">录入知识</span>
+        </button>
+        <button class="nav-item" data-tab="tasks" id="nav-tasks" type="button">
+          <span class="nav-label">任务与 Agent</span>
+          <span class="nav-count" id="count-tasks">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="status-dot" id="sse-dot"></span>
+          <span id="sse-label">连接中</span>
+        </div>
+        <div class="status-row muted" id="worker-summary">0 进程在线</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. Q&A Workbench -->
+      <section class="tab-panel is-active" id="tab-qa">
+        <header class="section-header">
+          <h1>问答工作台</h1>
+          <p class="section-sub">基于原文证据回答，点击角标溯源。</p>
+        </header>
+
+        <form class="card qa-composer" id="qa-form">
+          <textarea
+            id="qa-question"
+            rows="3"
+            placeholder="输入问题，例如：KnowTyi 的技术选型结论是什么？"
+            required
+          ></textarea>
+          <div class="composer-bar">
+            <div class="inline-controls">
+              <select id="qa-collection" aria-label="集合范围">
+                <option value="">全部集合</option>
+              </select>
+              <select id="qa-engine" aria-label="回答引擎">
+                <option value="auto">自动引擎（本地极速）</option>
+                <option value="local">本地混合检索</option>
+                <option value="antigravity">Antigravity 子会话</option>
+                <option value="llm_api">外部 LLM API</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="qa-submit" type="submit">提问</button>
+          </div>
+        </form>
+
+        <div id="qa-list" class="stack-list"></div>
+      </section>
+
+      <!-- 2. Knowledge Library -->
+      <section class="tab-panel" id="tab-library">
+        <header class="section-header">
+          <h1>知识库</h1>
+          <p class="section-sub">中英文混合检索，管理多模态资产。</p>
+        </header>
+
+        <div class="card toolbar-card">
+          <div class="search-row">
+            <input type="search" id="lib-search" placeholder="搜索正文、标题或片段（支持中文与英文）..." />
+            <button class="btn btn-secondary" id="lib-search-btn" type="button">检索</button>
+            <button class="btn btn-ghost" id="lib-clear-btn" type="button">清空</button>
+          </div>
+          <div class="filter-row">
+            <select id="lib-collection" aria-label="集合筛选">
+              <option value="">全部集合</option>
+            </select>
+            <select id="lib-media" aria-label="类型筛选">
+              <option value="">全部类型</option>
+              <option value="document">文档</option>
+              <option value="text">文本/笔记</option>
+              <option value="webpage">网页/链接</option>
+              <option value="image">图片</option>
+              <option value="audio">音频</option>
+              <option value="video">视频</option>
+            </select>
+            <select id="lib-status" aria-label="状态筛选">
+              <option value="">全部状态</option>
+              <option value="ready">已就绪</option>
+              <option value="pending">处理中</option>
+              <option value="needs_human">待人工</option>
+              <option value="error">错误</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="lib-search-results" class="stack-list is-hidden"></div>
+        <div id="lib-grid" class="card-grid"></div>
+      </section>
+
+      <!-- 3. Ingest Knowledge -->
+      <section class="tab-panel" id="tab-ingest">
+        <header class="section-header">
+          <h1>录入知识</h1>
+          <p class="section-sub">支持文件、媒体、受限链接与快照。</p>
+        </header>
+
+        <div class="segment-tabs" role="tablist">
+          <button class="seg-btn is-active" data-ingest="file" id="seg-file" type="button">上传文件/媒体</button>
+          <button class="seg-btn" data-ingest="bulk" id="seg-bulk" type="button">批量导入</button>
+          <button class="seg-btn" data-ingest="url" id="seg-url" type="button">录入链接</button>
+          <button class="seg-btn" data-ingest="clip" id="seg-clip" type="button">剪藏快照</button>
+          <button class="seg-btn" data-ingest="note" id="seg-note" type="button">新建笔记</button>
+        </div>
+
+        <!-- Upload File/Media -->
+        <form class="card ingest-panel is-active" id="form-ingest-file">
+          <label class="dropzone" for="file-input" id="file-dropzone">
+            <input type="file" id="file-input" multiple hidden />
+            <strong id="file-drop-title">点击选择或拖入文件与媒体</strong>
+            <span class="muted">支持 PDF、DOCX、XLSX、PPTX、MD、TXT、HTML、PNG/JPG、WAV/MP3、MP4</span>
+          </label>
+          <div class="form-grid">
+            <label class="field">
+              <span>归属集合</span>
+              <select id="file-collection"></select>
+            </label>
+            <label class="field">
+              <span>标签（逗号分隔）</span>
+              <input type="text" id="file-tags" placeholder="调研, 产品" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <span class="muted" id="file-feedback"></span>
+            <button class="btn btn-primary" type="submit" id="file-submit">上传并解析</button>
+          </div>
+        </form>
+
+        <!-- Bulk Import (Non-blocking multi-worker) -->
+        <div class="ingest-panel stack-list" id="form-ingest-bulk">
+          <form class="card" id="bulk-dir-form">
+            <div class="card-head">
+              <h2>本地超大目录直扫导入</h2>
+              <span class="badge badge-accent">独立批量进程池</span>
+            </div>
+            <label class="field">
+              <span>目录路径</span>
+              <input type="text" id="bulk-dir-path" placeholder="输入本地文件夹路径，后台分片扫描不阻塞检索与问答" required />
+            </label>
+            <div class="form-grid">
+              <label class="field">
+                <span>归属集合</span>
+                <select id="bulk-collection"></select>
+              </label>
+              <label class="field">
+                <span>标签（逗号分隔）</span>
+                <input type="text" id="bulk-tags" placeholder="bulk, 资料库" />
+              </label>
+            </div>
+            <div class="checkbox-row">
+              <label class="check-label"><input type="checkbox" id="bulk-dir-recursive" checked /> 递归子目录</label>
+              <label class="check-label"><input type="checkbox" id="bulk-dir-skip-dup" checked /> 自动跳过重复文件</label>
+              <label class="check-label"><input type="checkbox" id="bulk-dir-ref" checked /> 零拷贝引用（不复制原件）</label>
+            </div>
+            <details class="calm-disclosure">
+              <summary>扩展名过滤（可选，留空导入全部支持格式）</summary>
+              <div class="disclosure-body">
+                <input type="text" id="bulk-dir-exts" placeholder="例如：.md,.pdf,.docx,.txt,.png" />
+              </div>
+            </details>
+            <div class="form-actions">
+              <span class="muted" id="bulk-dir-feedback"></span>
+              <button class="btn btn-primary" type="submit" id="bulk-dir-submit">开始后台批量导入</button>
+            </div>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>浏览器选择文件夹上传</h2>
+              <span class="muted">每批 10 个文件流式上传</span>
+            </div>
+            <div class="composer-bar">
+              <label class="btn btn-secondary" for="bulk-folder-input">选择文件夹</label>
+              <input type="file" id="bulk-folder-input" webkitdirectory multiple hidden />
+              <span class="muted" id="bulk-folder-label">未选择文件夹</span>
+              <button class="btn btn-primary" type="button" id="bulk-folder-submit">开始分批上传</button>
+            </div>
+            <div class="muted" id="bulk-folder-feedback"></div>
+          </div>
+
+          <details class="calm-disclosure card-disclosure">
+            <summary>批量链接导入（每行一条 URL）</summary>
+            <div class="disclosure-body">
+              <textarea id="bulk-urls-input" rows="4" placeholder="https://example.com/page-1&#10;https://example.com/page-2"></textarea>
+              <div class="form-actions">
+                <select id="bulk-urls-mode" aria-label="批量链接采集模式" style="width:auto;">
+                  <option value="auto">自动识别（遇登录墙转人工）</option>
+                  <option value="public_http">公开网页直抓</option>
+                  <option value="agent_browser">交由 Agent 浏览器</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="button" id="bulk-urls-submit">批量入队采集</button>
+              </div>
+              <div class="muted" id="bulk-urls-feedback"></div>
+            </div>
+          </details>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>批量导入进度</h2>
+              <button class="btn btn-ghost btn-sm" type="button" id="bulk-refresh-btn">刷新</button>
+            </div>
+            <div id="bulk-batch-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <!-- URL / Auth URL -->
+        <form class="card ingest-panel" id="form-ingest-url">
+          <label class="field">
+            <span>网页 URL</span>
+            <input type="url" id="url-input" placeholder="https://example.com/article" required />
+          </label>
+          <div class="form-grid">
+            <label class="field">
+              <span>采集模式</span>
+              <select id="url-mode">
+                <option value="auto">自动识别（遇登录墙转人工）</option>
+                <option value="public_http">公开网页直抓</option>
+                <option value="agent_browser">需登录（交由 Agent 浏览器）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>自定义标题（可选）</span>
+              <input type="text" id="url-title" placeholder="留空自动提取" />
+            </label>
+          </div>
+          <details class="calm-disclosure">
+            <summary>高级请求头（Cookie / Authorization，可选）</summary>
+            <div class="disclosure-body">
+              <label class="field">
+                <span>JSON 请求头（不会回显到界面）</span>
+                <textarea id="url-headers" rows="3" placeholder='{"Authorization": "Bearer ..."}'></textarea>
+              </label>
+              <label class="field">
+                <span>标签（逗号分隔）</span>
+                <input type="text" id="url-tags" placeholder="内网, 文档" />
+              </label>
+            </div>
+          </details>
+          <div class="form-actions">
+            <span class="muted" id="url-feedback"></span>
+            <button class="btn btn-primary" type="submit" id="url-submit">入队采集</button>
+          </div>
+        </form>
+
+        <!-- Clip Snapshot + Bookmarklet -->
+        <form class="card ingest-panel" id="form-ingest-clip">
+          <label class="field">
+            <span>标题</span>
+            <input type="text" id="clip-title" placeholder="网页标题" required />
+          </label>
+          <label class="field">
+            <span>来源链接（可选）</span>
+            <input type="url" id="clip-uri" placeholder="https://..." />
+          </label>
+          <label class="field">
+            <span>正文快照</span>
+            <textarea id="clip-content" rows="6" placeholder="在已登录浏览器复制正文粘贴到此，零风控入库。" required></textarea>
+          </label>
+          <details class="calm-disclosure">
+            <summary>浏览器一键剪藏书签（Bookmarklet）</summary>
+            <div class="disclosure-body">
+              <p class="muted">新建浏览器书签，把下方纯脚本粘贴到网址栏，即可在任意已登录页面一键送入 KnowTyi。</p>
+              <pre class="code-block" id="bookmarklet-code">加载中...</pre>
+              <button class="btn btn-secondary" type="button" id="copy-bookmarklet-btn">复制脚本</button>
+            </div>
+          </details>
+          <div class="form-actions">
+            <span class="muted" id="clip-feedback"></span>
+            <button class="btn btn-primary" type="submit" id="clip-submit">保存快照</button>
+          </div>
+        </form>
+
+        <!-- Markdown Note -->
+        <form class="card ingest-panel" id="form-ingest-note">
+          <label class="field">
+            <span>笔记标题</span>
+            <input type="text" id="note-title" placeholder="输入标题" required />
+          </label>
+          <div class="form-grid">
+            <label class="field">
+              <span>归属集合</span>
+              <select id="note-collection"></select>
+            </label>
+            <label class="field">
+              <span>标签（逗号分隔）</span>
+              <input type="text" id="note-tags" placeholder="笔记, 想法" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Markdown 正文</span>
+            <textarea id="note-content" rows="7" placeholder="直接写入知识库并即时建立索引..." required></textarea>
+          </label>
+          <div class="form-actions">
+            <span class="muted" id="note-feedback"></span>
+            <button class="btn btn-primary" type="submit" id="note-submit">保存并索引</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. Tasks & Agents -->
+      <section class="tab-panel" id="tab-tasks">
+        <header class="section-header">
+          <h1>任务与 Agent</h1>
+          <p class="section-sub">待人工事项置顶，实时追踪并发执行。</p>
+        </header>
+
+        <div id="needs-human-zone" class="stack-list is-hidden"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>任务队列</h2>
+            <select id="task-filter-status" aria-label="任务状态筛选">
+              <option value="">全部状态</option>
+              <option value="needs_human">待人工</option>
+              <option value="queued">排队中</option>
+              <option value="leased,running">执行中</option>
+              <option value="completed">已完成</option>
+              <option value="failed">失败</option>
+            </select>
+          </div>
+          <div id="task-list" class="stack-list"></div>
+        </div>
+
+        <details class="calm-disclosure card-disclosure" id="workers-disclosure">
+          <summary id="workers-summary">进程池与 Antigravity 隔离状态（展开查看）</summary>
+          <div class="disclosure-body">
+            <div class="worker-grid" id="worker-list"></div>
+            <div class="integration-box" id="agy-status-box"></div>
+          </div>
+        </details>
+
+        <details class="calm-disclosure card-disclosure" id="agent-api-disclosure">
+          <summary>全权限 Agent API 与 MCP 接入（展开复制）</summary>
+          <div class="disclosure-body">
+            <div class="meta-row">
+              <a class="btn btn-secondary btn-sm" href="/docs" target="_blank" rel="noopener">OpenAPI 交互文档</a>
+              <a class="btn btn-secondary btn-sm" href="/llms.txt" target="_blank" rel="noopener">/llms.txt 指南</a>
+              <a class="btn btn-secondary btn-sm" href="/api/v1/agent/manifest" target="_blank" rel="noopener">Agent Manifest JSON</a>
+              <a class="btn btn-secondary btn-sm" href="/openapi.json" target="_blank" rel="noopener">openapi.json</a>
+            </div>
+            <div class="muted">MCP Server（22 个全权限工具）配置示例：</div>
+            <pre class="code-block" id="mcp-config-snippet">{
+  "mcpServers": {
+    "know-tyi": {
+      "command": "uv",
+      "args": ["run", "know-tyi", "mcp"],
+      "env": { "KNOW_TYI_API_URL": "http://127.0.0.1:8765" }
+    }
+  }
+}</pre>
+            <div class="muted">任意智能体 / 脚本批量导入与检索示例：</div>
+            <pre class="code-block" id="curl-api-snippet">curl -s http://127.0.0.1:8765/llms.txt</pre>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- Slide-over Drawer (Provenance / Item Detail) -->
+    <aside class="drawer is-hidden" id="detail-drawer" aria-label="详情与原件溯源">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title">原件溯源</h2>
+          <div class="muted" id="drawer-subtitle"></div>
+        </div>
+        <button class="btn btn-ghost" id="drawer-close" type="button">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Human Snapshot Modal -->
+  <div class="modal-backdrop is-hidden" id="snapshot-modal">
+    <div class="modal-card">
+      <div class="card-head">
+        <h2>粘贴快照完成采集</h2>
+        <button class="btn btn-ghost" id="snapshot-cancel" type="button">取消</button>
+      </div>
+      <input type="hidden" id="snapshot-task-id" />
+      <label class="field">
+        <span>标题（可选）</span>
+        <input type="text" id="snapshot-title" placeholder="留空保留原标题" />
+      </label>
+      <label class="field">
+        <span>已登录页面正文</span>
+        <textarea id="snapshot-content" rows="7" placeholder="粘贴复制的正文内容..."></textarea>
+      </label>
+      <div class="form-actions">
+        <span class="muted" id="snapshot-feedback"></span>
+        <button class="btn btn-primary" id="snapshot-submit" type="button">提交入库</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+project: know-tyi
+kind: antigravity-project
+version: 0.1.0
+mode: explore
+statuses:
+- draft
+- ready
+- assigned
+- in_progress
+- evidence_wait
+- stuck
+- escalated
+- gating
+- merged
+- done
+modules:
+- repo: .
+  max_workers: 4
+tasks:
+- id: T01-bootstrap
+  title: Initial project scaffolding and baseline regression
+  status: ready
+  size: small
+  files:
+  - .superdev/plan.yml
+  research: []
+  depends_on: []

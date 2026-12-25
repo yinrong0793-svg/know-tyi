@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "project": "know-tyi",
+  "runtime": {
+    "python": ">=3.11,<3.14",
+    "package_manager": "uv"
+  },
+  "dependencies": [
+    {
+      "name": "python-packages",
+      "kind": "pypi",
+      "source": "pyproject.toml",
+      "required": true,
+      "description": "FastAPI, Uvicorn, Pydantic v2, httpx, BeautifulSoup4, pypdf, python-docx, openpyxl, python-pptx, Pillow"
+    },
+    {
+      "name": "sqlite-fts5",
+      "kind": "stdlib",
+      "required": true,
+      "description": "SQLite 3 with FTS5 full-text search (bundled with standard Python 3.11+)"
+    },
+    {
+      "name": "ffmpeg",
+      "kind": "system-binary",
+      "required": false,
+      "description": "Optional: richer audio/video duration metadata and local transcoding"
+    },
+    {
+      "name": "docker",
+      "kind": "system-binary",
+      "required": false,
+      "description": "Optional: containerized deployment via Dockerfile and docker-compose.yml"
+    },
+    {
+      "name": "antigravity",
+      "kind": "external-host",
+      "required": false,
+      "description": "Optional: Antigravity App/CLI for multi-subsession agent consumption via hooks, sidecar, or MCP"
+    }
+  ],
+  "env_template": "deps/.env.example",
+  "bootstrap": {
+    "posix": "deps/bootstrap.sh",
+    "windows": "deps/bootstrap.ps1"
+  }
+}

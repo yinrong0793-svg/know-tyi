@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "know-tyi": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/know-tyi", "know-tyi", "mcp"],
+      "env": {
+        "KNOW_TYI_API_URL": "http://127.0.0.1:8765",
+        "KNOW_TYI_API_TOKEN": ""
+      }
+    }
+  }
+}

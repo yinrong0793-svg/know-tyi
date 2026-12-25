@@ -1,0 +1,9 @@
+roles:
+- id: architecture-and-security-critic
+  title: Architecture & Security Critic
+  prompt: Audit the current diff and test suite for architecture boundaries, edge
+    cases, and security/PII safety.
+  veto: true
+  required: true
+  required_artifacts: []
+  model_tier: inherit

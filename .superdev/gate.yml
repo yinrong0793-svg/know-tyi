@@ -1,0 +1,8 @@
+steps:
+- name: test
+  command:
+  - python
+  - -m
+  - pytest
+  - -q
+  timeout: 120

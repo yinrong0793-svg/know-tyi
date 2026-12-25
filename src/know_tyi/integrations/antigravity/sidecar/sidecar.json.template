@@ -1,0 +1,31 @@
+{
+  "display_name": "KnowTyi Agent Bridge",
+  "description": "Monitors the KnowTyi task queue and dispatches queued Q&A, multimodal analysis, and authenticated browser tasks to concurrent know-tyi-work sub-sessions.",
+  "command": "uv",
+  "args": [
+    "run",
+    "--directory",
+    "${KNOW_TYI_REPO}",
+    "know-tyi",
+    "bridge",
+    "--api-url",
+    "http://127.0.0.1:8765",
+    "--max-sessions",
+    "3"
+  ],
+  "restart_policy": "always",
+  "arguments": [
+    {
+      "key": "KNOW_TYI_REPO",
+      "description": "Path to your cloned know-tyi repository",
+      "string_arg": {
+        "placeholder": "/path/to/know-tyi"
+      }
+    }
+  ],
+  "agent_permissions": {
+    "access_grants": [
+      "read_url(127.0.0.1)"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Runtime data & local state (never commit user data or session IDs)
+data/
+.know-tyi/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Secrets & environment
+.env
+.env.local
+deps/.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

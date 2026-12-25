@@ -1,0 +1,37 @@
+{
+  "know-tyi-work-consumer": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python run_hook.py SessionStart",
+        "timeout": 12
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python run_hook.py PreInvocation",
+        "timeout": 12
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python run_hook.py PostToolUse",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python run_hook.py Stop",
+        "timeout": 12
+      }
+    ]
+  }
+}

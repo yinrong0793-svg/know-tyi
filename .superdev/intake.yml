@@ -1,0 +1,71 @@
+items:
+- id: IN-001
+  text: Web knowledge base CRUD and hybrid search supporting documents, multimodal
+    media (image/audio/video), and authenticated links
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T06:38:19.234072+00:00'
+  updated_at: '2026-12-25T06:38:19.234072+00:00'
+- id: IN-002
+  text: Provenance-grounded Q&A with clickable verbatim citations opening original
+    source drawer
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T06:38:19.836577+00:00'
+  updated_at: '2026-12-25T06:38:19.836577+00:00'
+- id: IN-003
+  text: Antigravity know-tyi-work session consuming Q&A and tasks via hooks/sidecar
+    with concurrent multi-subsession and multi-process workers
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T06:38:20.402057+00:00'
+  updated_at: '2026-12-25T06:38:20.402057+00:00'
+- id: IN-004
+  text: Strict hook isolation keeping know-dev development conversation completely
+    unaffected by worker hooks
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T06:38:20.998061+00:00'
+  updated_at: '2026-12-25T06:38:20.998061+00:00'
+- id: IN-005
+  text: Standalone open-source MIT repository under deps/ portability contract with
+    zero PII or hardcoded local paths
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T06:38:21.524593+00:00'
+  updated_at: '2026-12-25T06:38:21.524593+00:00'
+- id: IN-006
+  text: Provide full-permission REST API, /llms.txt, agent manifest, and complete
+    MCP toolset so any AI agent (e.g. Antigravity) can operate every KnowTyi capability
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T08:28:02.932220+00:00'
+  updated_at: '2026-12-25T08:28:02.932220+00:00'
+- id: IN-007
+  text: Support Web UI non-blocking bulk import for giant knowledge bases using isolated
+    multi-process bulk workers without blocking search, Q&A, or UI
+  source: user
+  status: captured
+  kind: ''
+  embedded_ref: ''
+  clarifications: []
+  created_at: '2026-12-25T08:28:03.232176+00:00'
+  updated_at: '2026-12-25T08:28:03.232176+00:00'
