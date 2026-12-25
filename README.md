@@ -69,19 +69,19 @@ We value honesty over hype. Here is where KnowTyi wins today — and where matur
 
 ```mermaid
 flowchart LR
-    UI["Calm Clarity Web UI (Zero CDN)"] -->|REST + Debounced SSE| API["FastAPI Server"]
-    Agents["Any AI Agent / MCP / CLI"] -->|"/llms.txt · REST · 22 MCP Tools"| API
+    UI["Web UI (Zero CDN)"] -->|REST + SSE| API["FastAPI Server"]
+    Agents["AI Agents / MCP / CLI"] -->|"/llms.txt · REST · 22 Tools"| API
     Clip["Bookmarklet / Snapshot"] -->|POST /items/note| API
-    API --> DB["SQLite WAL + FTS5 + Sparse Vectors"]
+    API --> DB["SQLite WAL + FTS5"]
     API --> Bus["EventBus (SSE)"]
-    API --> IPool["Interactive Pool (QA / Single Upload)"]
-    API --> BPool["Bulk Pool (Giant Dir / Folder / URLs)"]
+    API --> IPool["Interactive Pool"]
+    API --> BPool["Bulk Pool"]
     IPool --> DB
     BPool --> DB
-    Bus -->|"task.created"| Bridge["Antigravity Bridge / Sidecar"]
-    Bridge -->|"Concurrent Sub-Sessions"| Work["know-tyi-work [task]"]
-    Work -->|"/complete or /needs-human"| API
-    Dev["know-dev Dev Session"] -. "Hook Pass-Through {}" .-> Hook[".agents/hooks.json"]
+    Bus -->|"task.created"| Bridge["Antigravity Bridge"]
+    Bridge -->|"Sub-Sessions"| Work["know-tyi-work"]
+    Work -->|"/complete"| API
+    Dev["know-dev"] -. "Hook {}" .-> Hook[".agents/hooks.json"]
 ```
 
 ---
