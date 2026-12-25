@@ -6,6 +6,6 @@ if ! command -v uv >/dev/null 2>&1; then
   exit 1
 fi
 
-uv sync --dev
+uv sync --extra dev
 mkdir -p data/blobs data/thumbs data/runtime
 echo "KnowTyi environment ready. Run: uv run know-tyi serve"

@@ -72,7 +72,7 @@
 ```bash
 git clone https://github.com/yinrong0793-svg/know-tyi.git
 cd know-tyi
-uv sync --dev
+uv sync --extra dev
 uv run know-tyi serve --host 127.0.0.1 --port 8765 --local-workers 2 --bulk-workers 3
 ```
 

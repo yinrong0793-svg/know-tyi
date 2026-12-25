@@ -5,7 +5,7 @@ Contributions are welcome!
 ## Local Setup
 
 ```bash
-uv sync --dev
+uv sync --extra dev
 uv run ruff check src tests
 uv run pytest -v
 ```

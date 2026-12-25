@@ -5,7 +5,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-uv sync --dev
+uv sync --extra dev
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 New-Item -ItemType Directory -Force -Path "data/blobs", "data/thumbs", "data/runtime" | Out-Null
